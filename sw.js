@@ -5,7 +5,7 @@
  *  - images/ · icons/: cache-first (한 번 받은 실제 사진은 오프라인에서도 즉시 표시)
  * 버전은 아래 CACHE_NAME 상수만 올리면 이전 캐시가 activate에서 정리됩니다.
  */
-const CACHE_NAME = 'nw-radar-v6';
+const CACHE_NAME = 'nw-radar-v7';
 const CORE_ASSETS = [
   './',
   './index.html',

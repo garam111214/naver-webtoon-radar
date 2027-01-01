@@ -145,22 +145,27 @@
     .stat-num {
       display: flex;
       align-items: baseline;
-      gap: 3px;
+      flex-wrap: nowrap;
+      gap: 2px;
       font-family: var(--font-num);
       font-weight: 800;
-      font-size: clamp(28px, 8vw, 36px);
+      font-size: clamp(17px, 4.6vw, 26px);
       line-height: 1;
       color: #FFFFFF;
-      letter-spacing: 0.01em;
-      overflow-wrap: anywhere;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      word-break: keep-all;
+      overflow-wrap: normal;
     }
-    .stat-slash { color: var(--muted-fg); margin: 0 2px; font-size: 0.75em; }
+    .stat-num > span { white-space: nowrap; word-break: keep-all; }
+    .stat-slash { color: var(--muted-fg); margin: 0 1px; font-size: 0.75em; }
     .stat-unit {
       font-family: var(--font-body);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       color: var(--muted-fg);
-      margin-left: 2px;
+      margin-left: 1px;
+      white-space: nowrap;
     }
     .stat-sub {
       font-size: 12px;
