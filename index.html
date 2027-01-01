@@ -2133,7 +2133,7 @@
         if (!item || item.cat !== 'unofficial') return false;
         if (isFanmade(item)) return false;
         if (item.forceSub === 'used') return true;
-        if (item.subType === 'used' || item.subType === 'used_goods') return true;
+        if (item.subType === 'used' || item.subType === 'used_goods' || item.subType === '번개장터') return true;
         if (item.subType) return false;
         var hay = String(item.url || '') + ' ' + String(item.kind || '');
         return USED_GOODS_RE.test(hay);
