@@ -261,7 +261,7 @@
     }
     .tab[aria-selected="true"] .tab-count { background: rgba(15, 23, 42, 0.35); color: #FFFFFF; }
 
-    /* ============ Goods sub-tabs (공식 · 비공식) ============ */
+    /* ============ Goods sub-tabs (전체 · 공식 · 중고 · 비공식) ============ */
     .goods-subwrap { margin: 0 0 10px; }
     .goods-subtabs {
       display: flex;
@@ -277,9 +277,9 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       min-height: 42px;
-      padding: 6px 10px;
+      padding: 6px 6px;
       border-radius: 10px;
       border: 1px solid transparent;
       background: transparent;
@@ -288,6 +288,15 @@
       font-weight: 800;
       white-space: nowrap;
       transition: background 0.12s ease, color 0.12s ease, transform 0.12s ease;
+    }
+    @media (max-width: 400px) {
+      .goods-subtabs { gap: 3px; padding: 3px; }
+      .subtab { gap: 3px; min-height: 40px; padding: 5px 2px; font-size: 13px; }
+      .subtab-count { min-width: 19px; height: 20px; padding: 0 4px; font-size: 13px; }
+    }
+    @media (max-width: 320px) {
+      .goods-subtabs { flex-wrap: wrap; }
+      .subtab { flex: 1 1 calc(50% - 3px); }
     }
     .subtab:active { transform: scale(0.97); }
     .subtab[aria-selected="true"] {
@@ -640,6 +649,7 @@
     }
     .badge-official { background: var(--primary); color: #FFFFFF; }
     .badge-unofficial { background: #7F1D1D; color: #FECACA; }
+    .badge-used { background: #78350F; color: #FDE68A; }
     .badge-kind { background: var(--surface); color: #CBD5E1; border-color: var(--line-strong); }
     .badge-custom { background: var(--accent); color: #FFFFFF; }
     .badge-bought { background: #065F46; color: #D1FAE5; }
@@ -1350,9 +1360,10 @@
       <div class="goods-subtabs" id="goodsSubtabs" role="tablist" aria-label="굿즈 분류 하위 탭">
         <button class="subtab" type="button" role="tab" data-sub="all" aria-selected="true">전체 <span class="subtab-count" data-subcount="all">0</span></button>
         <button class="subtab" type="button" role="tab" data-sub="official" aria-selected="false">공식 <span class="subtab-count" data-subcount="official">0</span></button>
+        <button class="subtab" type="button" role="tab" data-sub="used" aria-selected="false">중고 <span class="subtab-count" data-subcount="used">0</span></button>
         <button class="subtab" type="button" role="tab" data-sub="unofficial" aria-selected="false">비공식 <span class="subtab-count" data-subcount="unofficial">0</span></button>
       </div>
-      <p class="goods-subnote">공식: 공식몰·단행본·펀딩 · 비공식: 리셀·번개장터·윗치폼·팬메이드</p>
+      <p class="goods-subnote">공식: 공식몰·단행본·펀딩 · 중고: 번개장터 등 중고거래 앱 · 비공식: 윗치폼·인스타·해외 팬메이드</p>
     </div>
 
     <div class="controls">
@@ -1463,7 +1474,7 @@
             <select class="select" id="fType">
               <option value="official">공식몰·단행본·펀딩</option>
               <option value="popup">팝업·전시</option>
-              <option value="unofficial">비공식·리셀·팬메이드</option>
+              <option value="unofficial">비공식·중고·팬메이드</option>
             </select>
           </div>
           <div class="field">
@@ -1589,7 +1600,7 @@
         loverev: '연애혁명',
         popup: '팝업·전시',
         official: '공식몰·단행본·펀딩',
-        unofficial: '비공식·리셀·팬메이드',
+        unofficial: '중고·비공식·팬메이드',
         webtoon: '웹툰(신작·복귀·연재·완결)'
       };
       const CAT_ORDER = { loverev: 0, popup: 1, official: 2, unofficial: 3, webtoon: 4 };
@@ -1604,7 +1615,7 @@
       const ITEM_INDEX = {};
       ITEMS.forEach(function (it, i) { ITEM_INDEX[it.id] = i; });
       const FILTERS = ['all', 'loverev', 'popup', 'goods', 'webtoon', 'wish'];
-      const GOODS_SUBS = ['all', 'official', 'unofficial'];
+      const GOODS_SUBS = ['all', 'official', 'used', 'unofficial'];
       const PRESETS = ['all', 'free', 'u1', '1to3', '3to5', 'o5', 'none', 'custom'];
       const SORTS = ['default', 'price_asc', 'price_desc', 'deadline', 'checked'];
       const DEAD_STATUS = ['품절', '종료', '판매완료'];
@@ -1747,7 +1758,8 @@
         let shipNote = '배송비 미입력';
         if (shippingFee === 0) shipNote = '무료배송 (직접 입력)';
         else if (shippingFee !== null) shipNote = '배송비 ' + formatWon(shippingFee) + '원 (직접 입력)';
-        const kindLabel = cat === 'popup' ? '팝업·전시' : (cat === 'unofficial' ? '리셀·팬메이드' : '공식몰·펀딩');
+        const usedGoods = cat === 'unofficial' && isUsedGoods({ cat: cat, url: o.url || '' });
+        const kindLabel = cat === 'popup' ? '팝업·전시' : (cat === 'unofficial' ? (usedGoods ? '중고거래' : '리셀·팬메이드') : '공식몰·펀딩');
         return {
           id: o.id,
           custom: true,
@@ -1903,13 +1915,23 @@
         }
         return true;
       }
+      /* ---------------- 중고거래 앱 매물 판별 (cat === 'unofficial' 안에서 분리) ---------------- */
+      var USED_GOODS_RE = /bunjang\.co\.kr|joonggonara|daangn\.com|karrotmarket|fruitfamily|ffmarket|번개장터|중고나라|당근마켓|후르츠패밀리/;
+      function isUsedGoods(item) {
+        if (!item || item.cat !== 'unofficial') return false;
+        if (item.subType === 'used' || item.subType === 'used_goods') return true;
+        if (item.subType) return false;
+        var hay = String(item.url || '') + ' ' + String(item.kind || '');
+        return USED_GOODS_RE.test(hay);
+      }
       function inTab(item) {
         if (activeFilter === 'all') return true;
         if (activeFilter === 'loverev') return item.cat === 'loverev' || item.work === '연애혁명';
         if (activeFilter === 'wish') return item.cat !== 'webtoon' && isWished(item.id);
         if (activeFilter === 'goods') {
           if (goodsSub === 'official') return item.cat === 'official';
-          if (goodsSub === 'unofficial') return item.cat === 'unofficial';
+          if (goodsSub === 'used') return isUsedGoods(item);
+          if (goodsSub === 'unofficial') return item.cat === 'unofficial' && !isUsedGoods(item);
           return item.cat === 'official' || item.cat === 'unofficial';
         }
         return item.cat === activeFilter;
@@ -2014,7 +2036,10 @@
         /* head badges */
         const head = el('div', 'card-head');
         const badges = el('div', 'badge-row');
-        badges.appendChild(el('span', 'badge ' + (item.official ? 'badge-official' : 'badge-unofficial'), item.official ? '공식' : '비공식'));
+        const usedGoods = isUsedGoods(item);
+        const catBadgeCls = item.official ? 'badge-official' : (usedGoods ? 'badge-used' : 'badge-unofficial');
+        const catBadgeText = item.official ? '공식' : (usedGoods ? '중고' : '비공식');
+        badges.appendChild(el('span', 'badge ' + catBadgeCls, catBadgeText));
         if (item.kind) badges.appendChild(el('span', 'badge badge-kind', item.kind));
         if (item.stockStatus) {
           const sb = el('span', 'badge badge-state', item.stockStatus);
@@ -2330,15 +2355,18 @@
       }
       function updateTabCounts(active) {
         const counts = { all: active.length, loverev: 0, popup: 0, goods: 0, webtoon: 0, wish: 0 };
-        const subCounts = { all: 0, official: 0, unofficial: 0 };
+        const subCounts = { all: 0, official: 0, used: 0, unofficial: 0 };
         active.forEach(function (i) {
           if (i.cat === 'official') { counts.goods++; subCounts.official++; }
-          if (i.cat === 'unofficial') { counts.goods++; subCounts.unofficial++; }
+          if (i.cat === 'unofficial') {
+            counts.goods++;
+            if (isUsedGoods(i)) subCounts.used++; else subCounts.unofficial++;
+          }
           if (i.cat === 'popup' || i.cat === 'webtoon') counts[i.cat]++;
           if (i.cat === 'loverev' || i.work === '연애혁명') counts.loverev++;
           if (i.cat !== 'webtoon' && isWished(i.id)) counts.wish++;
         });
-        subCounts.all = subCounts.official + subCounts.unofficial;
+        subCounts.all = subCounts.official + subCounts.used + subCounts.unofficial;
         document.querySelectorAll('.tab-count').forEach(function (c) {
           const k = c.dataset.count;
           if (k in counts) c.textContent = formatWon(counts[k]);
@@ -2354,11 +2382,18 @@
       }
 
       /* ---------------- Results rendering ---------------- */
+      function groupLabel(cat) {
+        if (cat === 'unofficial' && activeFilter === 'goods') {
+          if (goodsSub === 'used') return '중고';
+          if (goodsSub === 'unofficial') return '비공식·팬메이드';
+        }
+        return CAT_LABEL[cat] || cat;
+      }
       function buildGroup(cat, items, catTotal, showNote) {
         const sec = el('section', 'section');
         sec.id = 'sec-' + cat;
         const head = el('div', 'sec-head');
-        head.appendChild(el('h2', 'sec-title', CAT_LABEL[cat] || cat));
+        head.appendChild(el('h2', 'sec-title', groupLabel(cat)));
         head.appendChild(el('span', 'sec-count', formatWon(catTotal) + '건'));
         sec.appendChild(head);
         if (showNote && CAT_NOTE[cat]) sec.appendChild(el('p', 'sec-note', CAT_NOTE[cat]));
