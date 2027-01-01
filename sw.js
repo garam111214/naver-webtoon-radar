@@ -5,7 +5,7 @@
  *  - images/ · icons/: cache-first (한 번 받은 실제 사진은 오프라인에서도 즉시 표시)
  * 버전은 아래 CACHE_NAME 상수만 올리면 이전 캐시가 activate에서 정리됩니다.
  */
-const CACHE_NAME = 'nw-radar-v5';
+const CACHE_NAME = 'nw-radar-v6';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -46,7 +46,7 @@ self.addEventListener('fetch', (event) => {
 
   let url;
   try { url = new URL(req.url); } catch (e) { return; }
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin) return; // 외부 상품 이미지(s3.marpple.co · image.aladin.co.kr · image-comic.pstatic.net)는 SW를 거치지 않고 브라우저가 직접 로드
 
   // 이미지·아이콘: cache-first + 오프라인 지원
   if (isMedia(url)) {

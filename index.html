@@ -2065,7 +2065,8 @@
         } catch (e) { return []; }
       }
       function normText(s) { return String(s || '').toLowerCase().replace(/\s+/g, ''); }
-      function itemText(item) {
+      const ITEM_TEXT_CACHE = Object.create(null);
+      function buildItemText(item) {
         const parts = [
           item.title, item.work, item.seller, item.kind, item.stockStatus,
           item.priceSource, item.shippingNote, item.checkedDate, item.author,
@@ -2074,6 +2075,16 @@
         if (Array.isArray(item.tags)) parts.push(item.tags.join(' '));
         if (Array.isArray(item.facts)) parts.push(item.facts.join(' '));
         return parts.filter(Boolean).join(' ');
+      }
+      function itemText(item) {
+        if (item && item.id && !item.custom) {
+          const hit = ITEM_TEXT_CACHE[item.id];
+          if (hit !== undefined) return hit;
+          const out = buildItemText(item);
+          ITEM_TEXT_CACHE[item.id] = out;
+          return out;
+        }
+        return buildItemText(item || {});
       }
       function matchesKeyword(item, kw) {
         const k = normText(kw);
@@ -2243,7 +2254,7 @@
         if (item.custom) article.classList.add('is-custom');
         if (bought) article.classList.add('is-bought');
 
-        /* thumbnail: local real photo only (no AI images, no external hosts) */
+        /* thumbnail: 로컬 실제 사진(images/) 또는 검증된 원격 상품 이미지(img) — lazy/async/no-referrer, 깨지면 사진 영역만 숨김 */
         if (item.img) {
           const media = el('div', 'card-media');
           const img = document.createElement('img');
@@ -2251,6 +2262,8 @@
           img.setAttribute('alt', item.title + ' 이미지');
           img.setAttribute('loading', 'lazy');
           img.setAttribute('decoding', 'async');
+          img.setAttribute('referrerpolicy', 'no-referrer');
+          img.onerror = function () { if (img.parentElement) img.parentElement.remove(); };
           media.appendChild(img);
           article.appendChild(media);
         }
@@ -2632,16 +2645,28 @@
         return sec;
       }
 
+      function updateResultFooter(total, shown) {
+        const noteEl = document.getElementById('resultNote');
+        noteEl.textContent = total === 0
+          ? '조건에 맞는 항목 0건'
+          : ('조건에 맞는 항목 ' + formatWon(total) + '건' + (shown < total ? ' · ' + formatWon(shown) + '건 표시 중' : ''));
+        const btn = document.getElementById('loadMore');
+        const remain = total - shown;
+        if (remain > 0) {
+          btn.hidden = false;
+          btn.textContent = '더 보기 (남은 ' + formatWon(remain) + '건)';
+        } else {
+          btn.hidden = true;
+          btn.textContent = '더 보기';
+        }
+      }
       function renderResults(list) {
         const results = document.getElementById('results');
         results.innerHTML = '';
         const total = list.length;
         const shown = Math.min(total, page * PAGE_SIZE);
         const slice = list.slice(0, shown);
-        const noteEl = document.getElementById('resultNote');
-        noteEl.textContent = total === 0
-          ? '조건에 맞는 항목 0건'
-          : ('조건에 맞는 항목 ' + formatWon(total) + '건' + (shown < total ? ' · ' + formatWon(shown) + '건 표시 중' : ''));
+        updateResultFooter(total, shown);
 
         let visibleCards = 0;
         if (sort === 'default') {
@@ -2670,16 +2695,38 @@
             ? '조건에 맞는 항목이 없습니다. 숨김 ' + hiddenNow + '건이 적용 중이며, 아래 「숨긴 항목 관리」에서 복구할 수 있습니다.'
             : '검색어나 필터 조건을 바꾸면 다른 항목이 표시됩니다.';
         }
+      }
 
-        const btn = document.getElementById('loadMore');
-        const remain = total - shown;
-        if (remain > 0) {
-          btn.hidden = false;
-          btn.textContent = '더 보기 (남은 ' + formatWon(remain) + '건)';
+      /* 더 보기: 이미 그린 카드는 유지하고 다음 페이지 분량만 덧붙임 (3,800건대에서도 즉시 반응) */
+      function appendNextPage(fromIndex) {
+        const results = document.getElementById('results');
+        const list = currentList;
+        const total = list.length;
+        const shown = Math.min(total, page * PAGE_SIZE);
+        const slice = list.slice(fromIndex, shown);
+        if (sort === 'default') {
+          let idx = 0;
+          let lastSec = results.lastElementChild;
+          while (idx < slice.length) {
+            const cat = slice[idx].cat;
+            const group = [];
+            while (idx < slice.length && slice[idx].cat === cat) { group.push(slice[idx]); idx++; }
+            if (lastSec && !lastSec.hidden && lastSec.id === 'sec-' + cat) {
+              const grid = lastSec.querySelector('.card-grid');
+              group.forEach(function (item) { grid.appendChild(buildCard(item)); });
+            } else {
+              const catTotal = list.filter(function (x) { return x.cat === cat; }).length;
+              const sec = buildGroup(cat, group, catTotal, true);
+              results.appendChild(sec);
+              lastSec = sec;
+            }
+          }
         } else {
-          btn.hidden = true;
-          btn.textContent = '더 보기';
+          let grid = results.querySelector('.card-grid');
+          if (!grid) { grid = el('div', 'card-grid'); results.appendChild(grid); }
+          slice.forEach(function (it) { grid.appendChild(buildCard(it)); });
         }
+        updateResultFooter(total, shown);
       }
 
       /* ---------------- v5: 비공식 검색 바로가기 (5개 사이트) ---------------- */
@@ -2964,9 +3011,15 @@
       function render() {
         const all = ITEMS.concat(getCustomItems());
         const kws = getExcludeKeywords();
-        const explicitHidden = all.filter(function (i) { return isHidden(i.id); });
-        const hiddenByKwCount = all.filter(function (i) { return !isHidden(i.id) && hiddenByKeyword(i, kws); }).length;
-        const active = all.filter(function (i) { return !isHidden(i.id) && !hiddenByKeyword(i, kws); });
+        const explicitHidden = [];
+        const active = [];
+        let hiddenByKwCount = 0;
+        for (let ai = 0; ai < all.length; ai++) {
+          const it = all[ai];
+          if (isHidden(it.id)) { explicitHidden.push(it); continue; }
+          if (hiddenByKeyword(it, kws)) { hiddenByKwCount++; continue; }
+          active.push(it);
+        }
         const hiddenTotal = all.length - active.length;
 
         updateSummary(active, hiddenTotal, all.length);
@@ -3190,8 +3243,9 @@
       });
 
       document.getElementById('loadMore').addEventListener('click', function () {
+        const prevShown = Math.min(currentList.length, page * PAGE_SIZE);
         page += 1;
-        renderResults(currentList);
+        appendNextPage(prevShown);
       });
 
       function resetAllFilters() {
