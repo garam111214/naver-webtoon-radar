@@ -661,6 +661,7 @@
     .badge-link.link-blocked { background: rgba(220, 38, 38, 0.16); border-color: rgba(220, 38, 38, 0.55); color: #FCA5A5; }
     .badge-link.link-login { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.5); color: #FCD34D; }
     .badge-link.link-manual { background: var(--surface); border-color: var(--line-strong); color: var(--muted-fg); }
+    .badge-nonpurchase { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.55); color: #FCD34D; }
 
     .dday-chip {
       flex: 0 0 auto;
@@ -810,6 +811,16 @@
       color: #8FA0B8;
       overflow-wrap: anywhere;
     }
+    .price-linknote {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.5;
+      color: #FCD34D;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    .price-linknote.blocked { color: #FCA5A5; }
 
     /* Facts + tags */
     .card-facts {
@@ -1625,6 +1636,26 @@
         login_required: { text: '로그인 필요', cls: 'link-login' },
         manual: { text: '링크 미확인', cls: 'link-manual' }
       };
+      const SNS_HOST_RE = /(^|\.)(instagram\.com|x\.com|twitter\.com|threads\.net|threads\.com)$/i;
+      const NON_PURCHASE_NOTE = '직접 결제 페이지 없음 · 제작자 프로필 링크 또는 DM으로 주문 확인';
+      const BLOCKED_NOTE = '자동 접속이 차단된 구매 페이지 · 브라우저에서 직접 열어 확인';
+      function urlHost(u) {
+        try { return new URL(String(u || ''), 'https://example.invalid/').hostname.toLowerCase(); } catch (e) { return ''; }
+      }
+      function linkInfo(item) {
+        const url = String((item && item.url) || '');
+        const host = urlHost(url);
+        if (item && item.cat === 'webtoon') return { label: '웹툰 보기', kind: 'webtoon', nonPurchase: false };
+        if (/(^|\.)comic\.naver\.com$/i.test(host)) return { label: '웹툰 보기', kind: 'webtoon', nonPurchase: false };
+        if (/(^|\.)bunjang\.co\.kr$/i.test(host)) return { label: '매물 보기', kind: 'used', nonPurchase: false };
+        if (/(^|\.)instagram\.com$/i.test(host)) return { label: '인스타 게시물', kind: 'sns', nonPurchase: true };
+        if (SNS_HOST_RE.test(host)) return { label: 'SNS 게시물', kind: 'sns', nonPurchase: true };
+        if (item && item.cat === 'popup') {
+          if (/^ticket\./i.test(host) || /ticket/i.test(url)) return { label: '예매·안내', kind: 'ticket', nonPurchase: false };
+          return { label: '행사 안내', kind: 'event', nonPurchase: false };
+        }
+        return { label: '구매 링크', kind: 'store', nonPurchase: false };
+      }
 
       const ICON = {
         heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
@@ -1784,7 +1815,7 @@
           img: null,
           facts: o.memo ? [String(o.memo)] : [],
           tags: ['직접 추가'],
-          linkLabel: cat === 'popup' ? '원문 보기 ↗' : (cat === 'unofficial' ? '매물 보기 ↗' : '구매 링크 ↗')
+          linkLabel: linkInfo({ cat: cat, url: o.url || '' }).label + ' ↗'
         };
       }
       function ymdFromMs(ms) {
@@ -2011,6 +2042,7 @@
       function buildCard(item) {
         const wish = isWished(item.id);
         const bought = isBought(item.id);
+        const linkMeta = linkInfo(item);
         const article = el('article', 'card');
         article.id = 'card-' + item.id;
         article.dataset.id = item.id;
@@ -2048,6 +2080,7 @@
         }
         const lb = LINK_BADGE[item.linkStatus] || LINK_BADGE.manual;
         badges.appendChild(el('span', 'badge badge-link ' + lb.cls, lb.text));
+        if (linkMeta.nonPurchase) badges.appendChild(el('span', 'badge badge-nonpurchase', '구매 페이지 아님'));
         if (item.custom) badges.appendChild(el('span', 'badge badge-custom', '내 추가'));
         if (bought) badges.appendChild(el('span', 'badge badge-bought', '구매완료'));
         head.appendChild(badges);
@@ -2096,6 +2129,8 @@
         else totalRow.appendChild(el('span', 'total-val unknown', '총액 미확인'));
         priceBox.appendChild(totalRow);
 
+        if (linkMeta.nonPurchase) priceBox.appendChild(el('p', 'price-linknote', NON_PURCHASE_NOTE));
+        else if (item.linkStatus === 'bot_blocked') priceBox.appendChild(el('p', 'price-linknote blocked', BLOCKED_NOTE));
         priceBox.appendChild(el('div', 'price-src', '가격 출처: ' + (item.priceSource || '미표기') + ' · ' + item.checkedDate + ' 확인'));
         article.appendChild(priceBox);
 
@@ -2155,9 +2190,9 @@
         if (item.url) {
           const a = el('a', 'act-btn act-link');
           a.href = item.url;
-          a.setAttribute('aria-label', item.title + ' — ' + (item.linkLabel || '보러 가기'));
+          a.setAttribute('aria-label', item.title + ' — ' + linkMeta.label);
           a.appendChild(makeIcon('link'));
-          a.appendChild(document.createTextNode(withArrow(item.linkLabel || '보러 가기')));
+          a.appendChild(document.createTextNode(withArrow(linkMeta.label)));
           actions.appendChild(a);
         }
 
