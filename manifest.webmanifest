@@ -1,0 +1,33 @@
+{
+  "name": "네이버웹툰 올인원 레이더",
+  "short_name": "네웹 레이더",
+  "description": "네이버웹툰 공식 굿즈·단행본·펀딩, 팝업·전시, 비공식·리셀·팬메이드, 연재·신작·복귀·완결 웹툰을 한 화면에서 확인하는 레이더.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0F172A",
+  "theme_color": "#0F172A",
+  "categories": ["shopping", "entertainment"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
