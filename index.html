@@ -261,6 +261,63 @@
     }
     .tab[aria-selected="true"] .tab-count { background: rgba(15, 23, 42, 0.35); color: #FFFFFF; }
 
+    /* ============ Goods sub-tabs (공식 · 비공식) ============ */
+    .goods-subwrap { margin: 0 0 10px; }
+    .goods-subtabs {
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 14px;
+      background: #131936;
+      border: 1px solid var(--line-strong);
+    }
+    .subtab {
+      flex: 1 1 0;
+      min-width: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 42px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--soft-fg);
+      font-size: 14px;
+      font-weight: 800;
+      white-space: nowrap;
+      transition: background 0.12s ease, color 0.12s ease, transform 0.12s ease;
+    }
+    .subtab:active { transform: scale(0.97); }
+    .subtab[aria-selected="true"] {
+      background: #4338CA;
+      border-color: rgba(165, 180, 252, 0.6);
+      color: #FFFFFF;
+    }
+    .subtab-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.18);
+      color: var(--soft-fg);
+      font-family: var(--font-num);
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .subtab[aria-selected="true"] .subtab-count { background: rgba(15, 23, 42, 0.35); color: #FFFFFF; }
+    .goods-subnote {
+      margin: 6px 2px 0;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--muted-fg);
+    }
+
     /* ============ Controls ============ */
     .controls { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
     .search-box {
@@ -1232,6 +1289,7 @@
     .retry-btn[hidden] { display: none !important; }
     body.app-loading .summary,
     body.app-loading .tabs,
+    body.app-loading .goods-subwrap,
     body.app-loading .controls,
     body.app-loading .result-note,
     body.app-loading .works-section,
@@ -1282,12 +1340,20 @@
         <button class="tab" type="button" role="tab" data-filter="all" aria-selected="true">전체 <span class="tab-count" data-count="all">0</span></button>
         <button class="tab" type="button" role="tab" data-filter="loverev" aria-selected="false">연애혁명 <span class="tab-count" data-count="loverev">0</span></button>
         <button class="tab" type="button" role="tab" data-filter="popup" aria-selected="false">팝업·전시 <span class="tab-count" data-count="popup">0</span></button>
-        <button class="tab" type="button" role="tab" data-filter="official" aria-selected="false">공식몰·단행본·펀딩 <span class="tab-count" data-count="official">0</span></button>
-        <button class="tab" type="button" role="tab" data-filter="unofficial" aria-selected="false">비공식·리셀·팬메이드 <span class="tab-count" data-count="unofficial">0</span></button>
+        <button class="tab" type="button" role="tab" data-filter="goods" aria-selected="false">굿즈 <span class="tab-count" data-count="goods">0</span></button>
         <button class="tab" type="button" role="tab" data-filter="webtoon" aria-selected="false">웹툰(신작·복귀·연재·완결) <span class="tab-count" data-count="webtoon">0</span></button>
         <button class="tab" type="button" role="tab" data-filter="wish" aria-selected="false">찜 <span class="tab-count" data-count="wish">0</span></button>
       </div>
     </nav>
+
+    <div class="goods-subwrap" id="goodsSubWrap" hidden>
+      <div class="goods-subtabs" id="goodsSubtabs" role="tablist" aria-label="굿즈 분류 하위 탭">
+        <button class="subtab" type="button" role="tab" data-sub="all" aria-selected="true">전체 <span class="subtab-count" data-subcount="all">0</span></button>
+        <button class="subtab" type="button" role="tab" data-sub="official" aria-selected="false">공식 <span class="subtab-count" data-subcount="official">0</span></button>
+        <button class="subtab" type="button" role="tab" data-sub="unofficial" aria-selected="false">비공식 <span class="subtab-count" data-subcount="unofficial">0</span></button>
+      </div>
+      <p class="goods-subnote">공식: 공식몰·단행본·펀딩 · 비공식: 리셀·번개장터·윗치폼·팬메이드</p>
+    </div>
 
     <div class="controls">
       <label class="search-box" for="searchInput">
@@ -1537,7 +1603,8 @@
       const PAGE_SIZE = 24;
       const ITEM_INDEX = {};
       ITEMS.forEach(function (it, i) { ITEM_INDEX[it.id] = i; });
-      const FILTERS = ['all', 'loverev', 'popup', 'official', 'unofficial', 'webtoon', 'wish'];
+      const FILTERS = ['all', 'loverev', 'popup', 'goods', 'webtoon', 'wish'];
+      const GOODS_SUBS = ['all', 'official', 'unofficial'];
       const PRESETS = ['all', 'free', 'u1', '1to3', '3to5', 'o5', 'none', 'custom'];
       const SORTS = ['default', 'price_asc', 'price_desc', 'deadline', 'checked'];
       const DEAD_STATUS = ['품절', '종료', '판매완료'];
@@ -1569,7 +1636,7 @@
         hide: function (id) { return 'nw_radar_hide_' + id; },
         excludeKeywords: 'nw_radar_exclude_keywords'
       };
-      const SS = { filter: 'nw_radar_filter', query: 'nw_radar_query' };
+      const SS = { filter: 'nw_radar_filter', query: 'nw_radar_query', goodsSub: 'nw_radar_goods_sub' };
       const SS2 = {
         basis: 'nw_radar_v2_basis',
         preset: 'nw_radar_v2_preset',
@@ -1741,7 +1808,10 @@
 
       /* ---------------- State ---------------- */
       let activeFilter = ss.get(SS.filter, 'all');
+      let goodsSub = ss.get(SS.goodsSub, 'all');
+      if (activeFilter === 'official' || activeFilter === 'unofficial') { goodsSub = activeFilter; activeFilter = 'goods'; }
       if (FILTERS.indexOf(activeFilter) === -1) activeFilter = 'all';
+      if (GOODS_SUBS.indexOf(goodsSub) === -1) goodsSub = 'all';
       let query = ss.get(SS.query, '');
       if (typeof query !== 'string') query = '';
       let basis = ss.get(SS2.basis, 'total') === 'base' ? 'base' : 'total';
@@ -1837,6 +1907,11 @@
         if (activeFilter === 'all') return true;
         if (activeFilter === 'loverev') return item.cat === 'loverev' || item.work === '연애혁명';
         if (activeFilter === 'wish') return item.cat !== 'webtoon' && isWished(item.id);
+        if (activeFilter === 'goods') {
+          if (goodsSub === 'official') return item.cat === 'official';
+          if (goodsSub === 'unofficial') return item.cat === 'unofficial';
+          return item.cat === 'official' || item.cat === 'unofficial';
+        }
         return item.cat === activeFilter;
       }
       function matchesActiveOnly(item) {
@@ -2243,20 +2318,39 @@
       }
 
       /* ---------------- Tabs counts ---------------- */
+      function syncSubtabs() {
+        const on = activeFilter === 'goods';
+        const wrap = document.getElementById('goodsSubWrap');
+        const bar = document.getElementById('goodsSubtabs');
+        if (wrap) wrap.hidden = !on;
+        if (bar) bar.hidden = !on;
+        document.querySelectorAll('.subtab').forEach(function (b) {
+          b.setAttribute('aria-selected', (on && b.dataset.sub === goodsSub) ? 'true' : 'false');
+        });
+      }
       function updateTabCounts(active) {
-        const counts = { all: active.length, loverev: 0, popup: 0, official: 0, unofficial: 0, webtoon: 0, wish: 0 };
+        const counts = { all: active.length, loverev: 0, popup: 0, goods: 0, webtoon: 0, wish: 0 };
+        const subCounts = { all: 0, official: 0, unofficial: 0 };
         active.forEach(function (i) {
-          if (i.cat === 'popup' || i.cat === 'official' || i.cat === 'unofficial' || i.cat === 'webtoon') counts[i.cat]++;
+          if (i.cat === 'official') { counts.goods++; subCounts.official++; }
+          if (i.cat === 'unofficial') { counts.goods++; subCounts.unofficial++; }
+          if (i.cat === 'popup' || i.cat === 'webtoon') counts[i.cat]++;
           if (i.cat === 'loverev' || i.work === '연애혁명') counts.loverev++;
           if (i.cat !== 'webtoon' && isWished(i.id)) counts.wish++;
         });
+        subCounts.all = subCounts.official + subCounts.unofficial;
         document.querySelectorAll('.tab-count').forEach(function (c) {
           const k = c.dataset.count;
           if (k in counts) c.textContent = formatWon(counts[k]);
         });
+        document.querySelectorAll('.subtab-count').forEach(function (c) {
+          const k = c.dataset.subcount;
+          if (k in subCounts) c.textContent = formatWon(subCounts[k]);
+        });
         document.querySelectorAll('.tab').forEach(function (c) {
           c.setAttribute('aria-selected', c.dataset.filter === activeFilter ? 'true' : 'false');
         });
+        syncSubtabs();
       }
 
       /* ---------------- Results rendering ---------------- */
@@ -2497,6 +2591,7 @@
         document.querySelectorAll('.tab').forEach(function (c) {
           c.setAttribute('aria-selected', c.dataset.filter === activeFilter ? 'true' : 'false');
         });
+        syncSubtabs();
         document.getElementById('basisTotal').setAttribute('aria-pressed', basis === 'total' ? 'true' : 'false');
         document.getElementById('basisBase').setAttribute('aria-pressed', basis === 'base' ? 'true' : 'false');
         document.querySelectorAll('.preset').forEach(function (p) {
@@ -2510,6 +2605,7 @@
       }
       function persistFilterState() {
         ss.set(SS.filter, activeFilter);
+        ss.set(SS.goodsSub, goodsSub);
         ss.set(SS.query, query);
         ss.set(SS2.basis, basis);
         ss.set(SS2.preset, preset);
@@ -2558,6 +2654,16 @@
         tab.addEventListener('click', function () {
           activeFilter = tab.dataset.filter;
           ss.set(SS.filter, activeFilter);
+          page = 1;
+          render();
+        });
+      });
+
+      document.querySelectorAll('.subtab').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const sub = btn.dataset.sub;
+          goodsSub = GOODS_SUBS.indexOf(sub) === -1 ? 'all' : sub;
+          ss.set(SS.goodsSub, goodsSub);
           page = 1;
           render();
         });
@@ -2662,6 +2768,7 @@
 
       function resetAllFilters() {
         activeFilter = 'all';
+        goodsSub = 'all';
         query = '';
         searchInput.value = '';
         preset = 'all';
