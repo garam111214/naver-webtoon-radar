@@ -1326,6 +1326,148 @@
       color: var(--muted-fg);
       text-align: center;
     }
+
+    /* ============ v5: 비공식 검색 바로가기 · 전체 작품 보기 ============ */
+    .shortcut-panel {
+      margin: 0 0 12px;
+      padding: 14px 14px 12px;
+      border-radius: 16px;
+      background: linear-gradient(160deg, #1B2350 0%, #192134 60%, #131936 100%);
+      border: 1px solid rgba(129, 140, 248, 0.32);
+    }
+    .shortcut-panel[hidden] { display: none !important; }
+    .shortcut-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; }
+    .shortcut-title { font-size: 14px; font-weight: 800; color: #E0E7FF; line-height: 1.45; word-break: break-all; }
+    .shortcut-title #shortcutQuery { color: #FFFFFF; }
+    .shortcut-sub { font-size: 12px; color: var(--muted-fg); }
+    .shortcut-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 560px) {
+      .shortcut-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .shortcut-grid .quick-link:last-child { grid-column: 1 / -1; }
+    }
+    @media (max-width: 340px) { .shortcut-grid { grid-template-columns: 1fr; } }
+    .quick-link {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      min-height: 52px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: #1E2A4A;
+      border: 1px solid rgba(129, 140, 248, 0.36);
+      color: #E0E7FF;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.25;
+      transition: background 0.12s ease, transform 0.12s ease, border-color 0.12s ease;
+    }
+    .quick-link:hover { background: #26345C; border-color: rgba(165, 180, 252, 0.65); }
+    .quick-link:active { transform: scale(0.97); }
+    .quick-name { display: flex; align-items: center; gap: 4px; color: #FFFFFF; }
+    .quick-desc { font-size: 11px; font-weight: 600; color: var(--muted-fg); }
+    .quick-arrow { color: #A5B4FC; font-weight: 800; }
+
+    .works-browse { margin: 0 0 12px; }
+    .works-browse[hidden] { display: none !important; }
+    .works-browse-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: #131936;
+      border: 1px solid var(--line-strong);
+      color: #E0E7FF;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      text-align: left;
+      cursor: pointer;
+    }
+    .works-browse-btn:active { transform: scale(0.98); }
+    .works-browse-btn[aria-expanded="true"] { border-color: rgba(165, 180, 252, 0.65); background: #1B2350; }
+    .works-browse-hint { font-size: 12px; font-weight: 600; color: var(--muted-fg); }
+    .works-panel {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 16px;
+      background: var(--card);
+      border: 1px solid var(--line-strong);
+    }
+    .works-panel[hidden] { display: none !important; }
+    .works-panel-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .works-panel-title { font-size: 14px; font-weight: 800; color: #FFFFFF; }
+    .works-count-label { flex: 1 1 auto; font-size: 12px; font-weight: 700; color: var(--indigo-ink); }
+    .works-close-btn {
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line-strong);
+      background: transparent;
+      color: var(--soft-fg);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .works-filter-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+    .works-filter-input::placeholder { color: #7C8BA1; }
+    .works-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .work-item { padding: 10px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+    .work-item-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .work-item-title { font-size: 14px; font-weight: 800; color: #FFFFFF; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
+    .work-item-keyword { font-size: 11px; font-weight: 700; color: var(--indigo-ink); background: rgba(99, 102, 241, 0.16); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+    .work-links { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+    @media (max-width: 560px) { .work-links { display: flex; flex-wrap: wrap; gap: 6px; } }
+    .work-link-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 40px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: #1E2A4A;
+      border: 1px solid rgba(129, 140, 248, 0.32);
+      color: #E0E7FF;
+      font-size: 12px;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .work-link-btn:active { transform: scale(0.97); }
+    .works-more {
+      display: block;
+      width: 100%;
+      min-height: 44px;
+      margin-top: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--soft-fg);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .works-more[hidden] { display: none !important; }
+    .works-empty { margin: 8px 0 0; font-size: 13px; color: var(--muted-fg); text-align: center; }
   </style>
 </head>
 <body class="app-loading">
@@ -1374,7 +1516,7 @@
         <button class="subtab" type="button" role="tab" data-sub="used" aria-selected="false">중고 <span class="subtab-count" data-subcount="used">0</span></button>
         <button class="subtab" type="button" role="tab" data-sub="unofficial" aria-selected="false">비공식 <span class="subtab-count" data-subcount="unofficial">0</span></button>
       </div>
-      <p class="goods-subnote">공식: 공식몰·단행본·펀딩 · 중고: 번개장터 등 중고거래 앱 · 비공식: 윗치폼·인스타·해외 팬메이드</p>
+      <p class="goods-subnote">공식: 공식몰·단행본·펀딩 · 중고: 번개장터 등 중고거래 앱 · 비공식: 윗치폼·인스타·국내·해외 팬메이드 · 제목에 비공식·비공굿·팬메이드가 든 중고 매물은 중고·비공식에 함께 표시</p>
     </div>
 
     <div class="controls">
@@ -1437,6 +1579,32 @@
     </div>
 
     <div class="result-note" id="resultNote" aria-live="polite"></div>
+
+    <section class="shortcut-panel" id="shortcutPanel" aria-label="다른 사이트에서 바로 검색" hidden>
+      <div class="shortcut-head">
+        <strong class="shortcut-title">「<span id="shortcutQuery"></span>」 다른 사이트에서 바로 검색</strong>
+        <span class="shortcut-sub">검색창에 입력한 검색어로 비공식 굿즈를 바로 찾아봅니다 (새 창).</span>
+      </div>
+      <div class="shortcut-grid" id="shortcutGrid"></div>
+    </section>
+
+    <section class="works-browse" id="worksBrowseWrap" aria-label="전체 작품 보기" hidden>
+      <button class="works-browse-btn" id="worksBrowseBtn" type="button" aria-expanded="false" aria-controls="worksPanel">
+        <span>전체 작품 보기</span>
+        <span class="works-browse-hint">1,619편 · 작품별 바로가기 5개</span>
+      </button>
+      <div class="works-panel" id="worksPanel" hidden>
+        <div class="works-panel-head">
+          <strong class="works-panel-title">전체 작품 바로가기</strong>
+          <span class="works-count-label" id="worksCountLabel">불러오는 중…</span>
+          <button class="works-close-btn" id="worksCloseBtn" type="button">닫기</button>
+        </div>
+        <input class="works-filter-input" id="worksFilter" type="search" inputmode="search" autocomplete="off" placeholder="작품명·줄임말로 찾기 (예: 전독시, 화산귀환)" aria-label="작품명·줄임말로 찾기" />
+        <div class="works-list" id="worksList"></div>
+        <button class="works-more" id="worksMore" type="button" hidden>더 보기</button>
+      </div>
+    </section>
+
     <div class="loading-box" id="loadingBox" role="status" aria-live="polite">
       <span class="spinner" aria-hidden="true"></span>
       <span id="loadingText">데이터 불러오는 중…</span>
@@ -1639,6 +1807,10 @@
       const SNS_HOST_RE = /(^|\.)(instagram\.com|x\.com|twitter\.com|threads\.net|threads\.com)$/i;
       const NON_PURCHASE_NOTE = '직접 결제 페이지 없음 · 제작자 프로필 링크 또는 DM으로 주문 확인';
       const BLOCKED_NOTE = '자동 접속이 차단된 구매 페이지 · 브라우저에서 직접 열어 확인';
+      const FANMADE_KINDS = ['국내·팬메이드', '해외·팬메이드'];
+      const FANMADE_KIND_RE = /^(?:(?:국내|해외)[·\s]?)?팬메이드$/;
+      const UNOFFICIAL_TITLE_RE = /비공식|비공굿|팬메이드/;
+      const WORKS_PAGE_SIZE = 30;
       function urlHost(u) {
         try { return new URL(String(u || ''), 'https://example.invalid/').hostname.toLowerCase(); } catch (e) { return ''; }
       }
@@ -1647,6 +1819,11 @@
         const host = urlHost(url);
         if (item && item.cat === 'webtoon') return { label: '웹툰 보기', kind: 'webtoon', nonPurchase: false };
         if (/(^|\.)comic\.naver\.com$/i.test(host)) return { label: '웹툰 보기', kind: 'webtoon', nonPurchase: false };
+        if (isFanmade(item)) {
+          if (/(^|\.)instagram\.com$/i.test(host)) return { label: '인스타 게시물', kind: 'sns', nonPurchase: true };
+          if (SNS_HOST_RE.test(host)) return { label: 'SNS 게시물', kind: 'sns', nonPurchase: true };
+          return { label: '구매 링크', kind: 'store', nonPurchase: false };
+        }
         if (/(^|\.)bunjang\.co\.kr$/i.test(host)) return { label: '매물 보기', kind: 'used', nonPurchase: false };
         if (/(^|\.)instagram\.com$/i.test(host)) return { label: '인스타 게시물', kind: 'sns', nonPurchase: true };
         if (SNS_HOST_RE.test(host)) return { label: 'SNS 게시물', kind: 'sns', nonPurchase: true };
@@ -1948,12 +2125,25 @@
       }
       /* ---------------- 중고거래 앱 매물 판별 (cat === 'unofficial' 안에서 분리) ---------------- */
       var USED_GOODS_RE = /bunjang\.co\.kr|joonggonara|daangn\.com|karrotmarket|fruitfamily|ffmarket|번개장터|중고나라|당근마켓|후르츠패밀리/;
+      function isFanmade(item) {
+        const k = String((item && item.kind) || '').trim();
+        return FANMADE_KINDS.indexOf(k) !== -1 || FANMADE_KIND_RE.test(k);
+      }
       function isUsedGoods(item) {
         if (!item || item.cat !== 'unofficial') return false;
+        if (isFanmade(item)) return false;
+        if (item.forceSub === 'used') return true;
         if (item.subType === 'used' || item.subType === 'used_goods') return true;
         if (item.subType) return false;
         var hay = String(item.url || '') + ' ' + String(item.kind || '');
         return USED_GOODS_RE.test(hay);
+      }
+      function isUnofficialItem(item) {
+        if (!item) return false;
+        if (isFanmade(item)) return true;
+        if (item.cat !== 'unofficial') return false;
+        if (!isUsedGoods(item)) return true;
+        return UNOFFICIAL_TITLE_RE.test(String(item.title || ''));
       }
       function inTab(item) {
         if (activeFilter === 'all') return true;
@@ -1962,8 +2152,8 @@
         if (activeFilter === 'goods') {
           if (goodsSub === 'official') return item.cat === 'official';
           if (goodsSub === 'used') return isUsedGoods(item);
-          if (goodsSub === 'unofficial') return item.cat === 'unofficial' && !isUsedGoods(item);
-          return item.cat === 'official' || item.cat === 'unofficial';
+          if (goodsSub === 'unofficial') return isUnofficialItem(item);
+          return item.cat === 'official' || item.cat === 'unofficial' || isFanmade(item);
         }
         return item.cat === activeFilter;
       }
@@ -2072,6 +2262,9 @@
         const catBadgeCls = item.official ? 'badge-official' : (usedGoods ? 'badge-used' : 'badge-unofficial');
         const catBadgeText = item.official ? '공식' : (usedGoods ? '중고' : '비공식');
         badges.appendChild(el('span', 'badge ' + catBadgeCls, catBadgeText));
+        if (usedGoods && activeFilter === 'goods' && goodsSub === 'unofficial' && isUnofficialItem(item)) {
+          badges.appendChild(el('span', 'badge badge-unofficial', '비공식'));
+        }
         if (item.kind) badges.appendChild(el('span', 'badge badge-kind', item.kind));
         if (item.stockStatus) {
           const sb = el('span', 'badge badge-state', item.stockStatus);
@@ -2393,15 +2586,16 @@
         const subCounts = { all: 0, official: 0, used: 0, unofficial: 0 };
         active.forEach(function (i) {
           if (i.cat === 'official') { counts.goods++; subCounts.official++; }
-          if (i.cat === 'unofficial') {
+          else if (i.cat === 'unofficial' || isFanmade(i)) {
             counts.goods++;
-            if (isUsedGoods(i)) subCounts.used++; else subCounts.unofficial++;
+            if (isUsedGoods(i)) subCounts.used++;
+            if (isUnofficialItem(i)) subCounts.unofficial++;
           }
           if (i.cat === 'popup' || i.cat === 'webtoon') counts[i.cat]++;
           if (i.cat === 'loverev' || i.work === '연애혁명') counts.loverev++;
           if (i.cat !== 'webtoon' && isWished(i.id)) counts.wish++;
         });
-        subCounts.all = subCounts.official + subCounts.used + subCounts.unofficial;
+        subCounts.all = counts.goods;
         document.querySelectorAll('.tab-count').forEach(function (c) {
           const k = c.dataset.count;
           if (k in counts) c.textContent = formatWon(counts[k]);
@@ -2486,6 +2680,150 @@
           btn.hidden = true;
           btn.textContent = '더 보기';
         }
+      }
+
+      /* ---------------- v5: 비공식 검색 바로가기 (5개 사이트) ---------------- */
+      function shortcutDefs(keyword) {
+        const k = encodeURIComponent(String(keyword || '').trim());
+        return [
+          { site: 'witchform', name: '윗치폼', desc: '비공식 폼 검색', url: 'https://witchform.com/w/search?keyword=' + k + '&tap=form' },
+          { site: 'comicw', name: '코믹인포', desc: '비공식 굿즈 검색', url: 'https://comicw.net/g/all.php?keyword=' + k },
+          { site: 'bunjang', name: '번개장터', desc: '비공굿 검색', url: 'https://m.bunjang.co.kr/search/products?q=' + k + '%20비공굿' },
+          { site: 'joongna', name: '중고나라', desc: '비공식굿즈 검색', url: 'https://web.joongna.com/search/' + k + '%20비공식굿즈' },
+          { site: 'x', name: 'X', desc: '통판 검색', url: 'https://x.com/search?q=' + k + '%20통판&f=live' }
+        ];
+      }
+      function renderShortcuts() {
+        const panel = document.getElementById('shortcutPanel');
+        const grid = document.getElementById('shortcutGrid');
+        const qEl = document.getElementById('shortcutQuery');
+        if (!panel || !grid) return;
+        const q = query.trim();
+        const on = activeFilter === 'goods' && goodsSub === 'unofficial' && q !== '';
+        panel.hidden = !on;
+        if (!on) { grid.innerHTML = ''; return; }
+        if (qEl) qEl.textContent = q;
+        grid.innerHTML = '';
+        shortcutDefs(q).forEach(function (s) {
+          const a = el('a', 'quick-link quick-' + s.site);
+          a.href = s.url;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.dataset.site = s.site;
+          a.setAttribute('aria-label', s.name + '에서 ' + q + ' 검색 (새 창)');
+          const nm = el('span', 'quick-name');
+          nm.appendChild(document.createTextNode(s.name + ' '));
+          nm.appendChild(el('span', 'quick-arrow', '↗'));
+          a.appendChild(nm);
+          a.appendChild(el('span', 'quick-desc', s.desc));
+          grid.appendChild(a);
+        });
+      }
+
+      /* ---------------- v5: 전체 작품 목록 (works.json) ---------------- */
+      let worksAll = null;
+      let worksLoading = false;
+      let worksLoadedOnce = false;
+      let worksFilter = '';
+      let worksShown = WORKS_PAGE_SIZE;
+      let worksPanelOpen = false;
+
+      function updateWorksBrowse() {
+        const wrap = document.getElementById('worksBrowseWrap');
+        if (!wrap) return;
+        wrap.hidden = !(activeFilter === 'goods' && goodsSub === 'unofficial');
+      }
+      function worksMatches(w, q) {
+        if (!q) return true;
+        const n = normText(q);
+        return normText(w.title).indexOf(n) !== -1 || normText(w.keyword).indexOf(n) !== -1;
+      }
+      function renderWorksList() {
+        const listEl = document.getElementById('worksList');
+        const moreBtn = document.getElementById('worksMore');
+        const countEl = document.getElementById('worksCountLabel');
+        if (!listEl || !countEl) return;
+        listEl.innerHTML = '';
+        if (!worksAll) {
+          if (moreBtn) moreBtn.hidden = true;
+          countEl.textContent = worksLoading ? '불러오는 중…' : '작품 목록을 불러오지 못했습니다.';
+          return;
+        }
+        const q = worksFilter.trim();
+        const filtered = worksAll.filter(function (w) { return worksMatches(w, q); });
+        const shown = Math.min(filtered.length, worksShown);
+        countEl.textContent = q
+          ? ('"' + q + '" 결과 ' + formatWon(filtered.length) + '편 / 전체 ' + formatWon(worksAll.length) + '편')
+          : ('전체 ' + formatWon(worksAll.length) + '편');
+        if (!filtered.length) {
+          listEl.appendChild(el('p', 'works-empty', '일치하는 작품이 없습니다. 검색어를 줄여 보세요.'));
+        }
+        filtered.slice(0, shown).forEach(function (w) {
+          const row = el('div', 'work-item');
+          row.dataset.workId = w.id || '';
+          const head = el('div', 'work-item-head');
+          head.appendChild(el('span', 'work-item-title', w.title));
+          head.appendChild(el('span', 'work-item-keyword', w.keyword));
+          row.appendChild(head);
+          const links = el('div', 'work-links');
+          shortcutDefs(w.keyword).forEach(function (s) {
+            const a = el('a', 'work-link-btn quick-' + s.site);
+            a.href = s.url;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.dataset.site = s.site;
+            a.setAttribute('aria-label', w.title + ' — ' + s.name + '에서 검색 (새 창)');
+            a.appendChild(document.createTextNode(s.name + ' '));
+            a.appendChild(el('span', 'quick-arrow', '↗'));
+            links.appendChild(a);
+          });
+          row.appendChild(links);
+          listEl.appendChild(row);
+        });
+        if (moreBtn) {
+          const remain = filtered.length - shown;
+          moreBtn.hidden = remain <= 0;
+          moreBtn.textContent = remain > 0 ? ('더 보기 (남은 ' + formatWon(remain) + '편)') : '더 보기';
+        }
+      }
+      function loadWorks() {
+        if (worksLoadedOnce || worksLoading) return;
+        worksLoading = true;
+        const countEl = document.getElementById('worksCountLabel');
+        if (countEl) countEl.textContent = '불러오는 중…';
+        fetch('./works.json', { cache: 'no-store' })
+          .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          })
+          .then(function (list) {
+            if (!Array.isArray(list)) throw new Error('형식 오류');
+            worksAll = list.filter(function (w) { return w && w.title && w.keyword; });
+            worksLoadedOnce = true;
+            worksLoading = false;
+            renderWorksList();
+          })
+          .catch(function (err) {
+            worksLoading = false;
+            const c = document.getElementById('worksCountLabel');
+            if (c) c.textContent = '작품 목록을 불러오지 못했습니다' + (err && err.message ? ' (' + err.message + ')' : '');
+          });
+      }
+      function openWorksPanel() {
+        worksPanelOpen = true;
+        const panel = document.getElementById('worksPanel');
+        const btn = document.getElementById('worksBrowseBtn');
+        if (panel) panel.hidden = false;
+        if (btn) btn.setAttribute('aria-expanded', 'true');
+        loadWorks();
+        renderWorksList();
+      }
+      function closeWorksPanel() {
+        worksPanelOpen = false;
+        const panel = document.getElementById('worksPanel');
+        const btn = document.getElementById('worksBrowseBtn');
+        if (panel) panel.hidden = true;
+        if (btn) btn.setAttribute('aria-expanded', 'false');
       }
 
       /* ---------------- Works (관심 작품 체크, nw_radar_work_* 유지) ---------------- */
@@ -2642,6 +2980,8 @@
         });
         currentList = sortItems(filtered);
         renderResults(currentList);
+        renderShortcuts();
+        updateWorksBrowse();
         renderWorks(active);
         updatePriceSummary();
       }
@@ -2737,6 +3077,24 @@
           page = 1;
           render();
         });
+      });
+
+      document.getElementById('worksBrowseBtn').addEventListener('click', function () {
+        if (worksPanelOpen) closeWorksPanel(); else openWorksPanel();
+      });
+      document.getElementById('worksCloseBtn').addEventListener('click', function () {
+        closeWorksPanel();
+        const btn = document.getElementById('worksBrowseBtn');
+        if (btn) btn.focus();
+      });
+      document.getElementById('worksFilter').addEventListener('input', function () {
+        worksFilter = this.value;
+        worksShown = WORKS_PAGE_SIZE;
+        renderWorksList();
+      });
+      document.getElementById('worksMore').addEventListener('click', function () {
+        worksShown += WORKS_PAGE_SIZE;
+        renderWorksList();
       });
 
       document.querySelectorAll('.seg-btn').forEach(function (btn) {

@@ -1,14 +1,16 @@
 /* 네이버웹툰 올인원 레이더 — Service Worker
  * 전략
- *  - data.json · index.html · manifest · 탐색 요청: network-first (네트워크가 항상 우선, 실패 시에만 캐시 폴백)
+ *  - data.json · works.json · index.html · manifest · 탐색 요청: network-first (네트워크가 항상 우선, 실패 시에만 캐시 폴백)
+ *  - works.json(전체 작품 목록 1,619편)도 network-first 캐시 대상
  *  - images/ · icons/: cache-first (한 번 받은 실제 사진은 오프라인에서도 즉시 표시)
  * 버전은 아래 CACHE_NAME 상수만 올리면 이전 캐시가 activate에서 정리됩니다.
  */
-const CACHE_NAME = 'nw-radar-v4';
+const CACHE_NAME = 'nw-radar-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
   './data.json',
+  './works.json',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
